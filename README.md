@@ -94,13 +94,45 @@ The project spans two semesters. CENG 407 covers the local prototype and explora
 - **Model evaluation:** Compare Random Forest with a baseline on independently labeled MCP sessions. Report false alarms, missed anomalies, precision, recall and F1.
 - **System testing:** Expand automated coverage to at least 30 policy and input validation cases. Measure access-check overhead separately from inference latency.
 
-## Documentation
 
-[Project Wiki](https://github.com/CankayaUniversity/ceng-407-408-2026-2027-Rule-Based-Access-Control-and-Behavioral-Anomaly-Detection-for-AI-Tools/wiki) · [Literature & Related Work](https://github.com/CankayaUniversity/ceng-407-408-2026-2027-Rule-Based-Access-Control-and-Behavioral-Anomaly-Detection-for-AI-Tools/wiki/Literature-&-Related-Work) · [Datasets & Preprocessing](https://github.com/CankayaUniversity/ceng-407-408-2026-2027-Rule-Based-Access-Control-and-Behavioral-Anomaly-Detection-for-AI-Tools/wiki/Datasets&Preprocessing)
+#<h2 align="center"> Project Team</h2>
 
-## Team Members & Advisor
+<p align="center">
+  <strong>Çankaya University</strong><br>
+  Department of Computer Engineering<br>
+  CENG 407–408  Project | 2026–2027
+</p>
 
-Çankaya University · Computer Engineering · CENG 407–408 · 2026–2027
+<table align="center">
+  <thead>
+    <tr>
+      <th align="center">Team Member</th>
+      <th align="center">Student ID</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center"><b>Başak Akdoğan</b></td>
+      <td align="center"><code>202211003</code></td>
+    </tr>
+    <tr>
+      <td align="center"><b>Berranur Yüceaktaş</b></td>
+      <td align="center"><code>202311405</code></td>
+    </tr>
+    <tr>
+      <td align="center"><b>Elvin Peren Demirel</b></td>
+      <td align="center"><code>202211021</code></td>
+    </tr>
+    <tr>
+      <td align="center"><b>Sena Şimşek</b></td>
+      <td align="center"><code>202311066</code></td>
+    </tr>
+  </tbody>
+</table>
 
-**Team** · Başak Akdoğan, Berranur Yüceaktaş, Elvin Peren Demirel and Sena Şimşek  
-**Advisor** · Arda Sezen
+<h3 align="center"> Project Advisor</h3>
+
+<p align="center">
+  <strong>Arda Sezen</strong><br>
+  Çankaya University
+</p>
