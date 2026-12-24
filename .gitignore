@@ -3,3 +3,11 @@
 __pycache__/
 *.pyc
 /data_preprocessing/data/
+
+# Trained models
+/data_preprocessing/models/
+
+# Raw MCP logs
+/data_preprocessing/mcp_pilot/logs/mcp_activity_logs.csv
+/data_preprocessing/mcp_pilot/logs/mcp_session_features.csv
+/data_preprocessing/mcp_pilot/logs/pilot_activity_logs.csv

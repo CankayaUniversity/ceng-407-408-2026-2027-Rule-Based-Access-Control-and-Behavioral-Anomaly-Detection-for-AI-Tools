@@ -48,6 +48,19 @@ print(df["classification"].value_counts())
 X = df.drop(columns=["_id", "classification"])
 y = df["classification"]
 
+single_session = df[df["num_sessions"] == 1].copy()
+
+print("Single session records:", len(single_session))
+
+print("\nClass distribution:")
+print(single_session["classification"].value_counts())
+
+print("\nNumber of users:")
+print(single_session["num_users"].value_counts())
+
+print("\nSequence length statistics:")
+print(single_session["sequence_length(count)"].describe())
+
 # Split dataset into training and testing sets
 X_train, X_test, y_train, y_test = train_test_split(
     X,

@@ -1,0 +1,7 @@
+scenario,calls_per_session,num_unique_tools,tool_uniqueness,Exp8_prediction,Exp8_probability,Exp10_prediction,Exp10_probability
+S1,5,3,0.6,outlier,0.99,outlier,1.0
+S2,15,3,0.2,outlier,0.955,outlier,0.985
+S3,30,3,0.1,outlier,0.93,outlier,0.96
+S4,50,1,0.02,outlier,0.635,normal,0.42
+S5,100,3,0.03,outlier,0.63,outlier,0.695
+S6,100,1,0.01,outlier,0.635,normal,0.345
