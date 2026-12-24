@@ -95,7 +95,7 @@ The project spans two semesters. CENG 407 covers the local prototype and explora
 - **System testing:** Expand automated coverage to at least 30 policy and input validation cases. Measure access-check overhead separately from inference latency.
 
 
-#<h2 align="center"> Project Team</h2>
+<h2 align="center"> Project Team</h2>
 
 <p align="center">
   <strong>Çankaya University</strong><br>
