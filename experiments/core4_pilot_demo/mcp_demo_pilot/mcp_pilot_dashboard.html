@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCP Security Gateway — Pilot Demo</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background-color: #0f172a; color: #f1f5f9; }
+    .card { background-color: #1e293b; border: 1px solid #334155; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-row { animation: fadeSlideIn 0.18s ease-out forwards; }
+  </style>
+</head>
+<body class="font-sans min-h-screen antialiased selection:bg-indigo-500/30">
+
+  <!-- Header -->
+  <header class="border-b border-slate-700/80 bg-[#0f172a]/90 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.8)]"></span>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">
+            MCP Security Gateway — Pilot Demo
+          </h1>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+          Rule-Based Access Control and Behavioral Anomaly Detection for AI Tools
+        </p>
+      </div>
+      <!-- Header Badges -->
+      <div class="inline-flex flex-wrap items-center gap-2 text-xs font-mono">
+        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+          Rule Layer: Default-Deny
+        </span>
+        <span class="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/30">
+          ML Mode: Advisory-Only
+        </span>
+        <span class="px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-300 border border-indigo-500/30">
+          No Retraining on MCP
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Top Controls Bar -->
+    <section class="card rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="btnRunAll" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white text-sm font-semibold transition shadow-lg shadow-indigo-950/50 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Run All Scenarios
+          </button>
+          <button id="btnClearLogs" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 active:scale-[0.99] text-slate-100 text-sm font-medium border border-slate-600 transition cursor-pointer">
+            Clear Logs
+          </button>
+          <button id="btnExportCsv" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.99] text-slate-100 text-sm font-medium border border-slate-600 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Export CSV
+          </button>
+        </div>
+
+        <!-- Quick Status -->
+        <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+          <span class="px-2.5 py-1 rounded-lg bg-[#0f172a] border border-slate-700 text-slate-300">
+            Total: <strong id="kpiTotal" class="text-white">0</strong>
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
+            ALLOW: <strong id="kpiAllowed">0</strong>
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-400">
+            DENY: <strong id="kpiDenied">0</strong>
+          </span>
+        </div>
+      </div>
+
+      <!-- Individual Scenario Buttons -->
+      <div class="border-t border-slate-700/80 pt-3 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-medium text-slate-400 mr-1">Run single scenario:</span>
+        <button id="btnScenarioNormal" type="button" class="px-3 py-1.5 rounded-lg bg-[#0f172a] hover:bg-slate-800 text-emerald-400 border border-emerald-500/30 text-xs font-mono font-medium transition cursor-pointer">
+          permitted_normal
+        </button>
+        <button id="btnScenarioUnauth" type="button" class="px-3 py-1.5 rounded-lg bg-[#0f172a] hover:bg-slate-800 text-rose-400 border border-rose-500/30 text-xs font-mono font-medium transition cursor-pointer">
+          unauthorized_tool
+        </button>
+        <button id="btnScenarioInvalid" type="button" class="px-3 py-1.5 rounded-lg bg-[#0f172a] hover:bg-slate-800 text-rose-400 border border-rose-500/30 text-xs font-mono font-medium transition cursor-pointer">
+          invalid_args
+        </button>
+        <button id="btnScenarioBurst" type="button" class="px-3 py-1.5 rounded-lg bg-[#0f172a] hover:bg-slate-800 text-indigo-300 border border-indigo-500/30 text-xs font-mono font-medium transition cursor-pointer">
+          rapid_burst
+        </button>
+      </div>
+    </section>
+
+    <!-- Middle Grid: Manual Tester + Active Session & ML Cards -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Manual Tool Call Tester -->
+      <section class="lg:col-span-4 card rounded-2xl p-5 flex flex-col justify-between gap-4">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-semibold text-white">Manual Tool Call Tester</h2>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-[#0f172a] text-slate-300 border border-slate-700">policy.json</span>
+          </div>
+          <p class="text-xs text-slate-400">
+            Test any tool call directly against the default-deny allowlist and argument schema limits.
+          </p>
+
+          <div class="space-y-3">
+            <div>
+              <label for="manualTool" class="block text-xs font-medium text-slate-300 mb-1">Tool</label>
+              <select id="manualTool" class="w-full px-3 py-2 rounded-lg bg-[#0f172a] border border-slate-600 text-sm font-mono text-slate-100 focus:outline-none focus:border-indigo-500">
+                <option value="add">add (max_abs: 1,000,000)</option>
+                <option value="text_length">text_length (max_len: 200)</option>
+                <option value="convert_temperature">convert_temperature (units: C, F)</option>
+                <option value="read_secret_file">read_secret_file (unauthorized)</option>
+              </select>
+            </div>
+            <div>
+              <label for="manualArgs" class="block text-xs font-medium text-slate-300 mb-1">Arguments (JSON)</label>
+              <input id="manualArgs" type="text" value='{"a": 12, "b": 30}' class="w-full px-3 py-2 rounded-lg bg-[#0f172a] border border-slate-600 text-sm font-mono text-slate-100 focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-700/80">
+          <button id="btnSendCall" type="button" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition cursor-pointer">
+            Send Call
+          </button>
+          <span id="manualFeedback" class="text-xs font-mono text-slate-400 truncate">Ready</span>
+        </div>
+      </section>
+
+      <!-- Active Session Core 4 + Advisory ML Cards -->
+      <div class="lg:col-span-8 flex flex-col gap-6">
+
+        <!-- Active Session Core 4 Features -->
+        <section class="card rounded-2xl p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-semibold text-white">Active Session Core 4 Features</h2>
+            <span id="activeScenarioBadge" class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-[#0f172a] text-slate-300 border border-slate-600">
+              Scenario: —
+            </span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 font-mono">
+            <div class="bg-[#0f172a] border border-slate-700 rounded-xl p-3">
+              <p class="text-slate-400 text-[10px] break-all">inter_api_access_duration(sec)</p>
+              <p id="featInterval" class="text-base font-semibold text-white mt-1">0.0000</p>
+            </div>
+            <div class="bg-[#0f172a] border border-slate-700 rounded-xl p-3">
+              <p class="text-slate-400 text-[10px] break-all">api_access_uniqueness</p>
+              <p id="featUniqueness" class="text-base font-semibold text-white mt-1">0.0000</p>
+            </div>
+            <div class="bg-[#0f172a] border border-slate-700 rounded-xl p-3">
+              <p class="text-slate-400 text-[10px] break-all">sequence_length(count)</p>
+              <p id="featSeqLen" class="text-base font-semibold text-white mt-1">0</p>
+            </div>
+            <div class="bg-[#0f172a] border border-slate-700 rounded-xl p-3">
+              <p class="text-slate-400 text-[10px] break-all">vsession_duration(min)</p>
+              <p id="featDuration" class="text-base font-semibold text-white mt-1">0.000000</p>
+            </div>
+          </div>
+          <p id="core4HelperNote" class="text-xs text-slate-400">
+            No allowed calls — feature extraction skipped
+          </p>
+        </section>
+
+        <!-- Advisory-Only ML Scores (Frozen API Baseline) -->
+        <section class="card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-semibold text-white">Advisory-Only ML Scores (Frozen API Baseline)</h2>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30">
+              No Retraining on MCP
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- RF Card -->
+            <div class="bg-[#0f172a] border border-slate-700 rounded-xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-xs font-semibold text-slate-200">rf_core4_dedup.joblib</span>
+                <span id="rfBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-600">SKIPPED (denied)</span>
+              </div>
+              <div class="flex items-end justify-between gap-2">
+                <span class="text-xs text-slate-400">Random Forest</span>
+                <span id="rfProb" class="text-sm font-bold font-mono text-slate-300">&mdash; (not evaluated)</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                <div id="rfBar" class="h-full bg-slate-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+              </div>
+              <p id="rfExplain" class="text-[11px] text-slate-400">
+                Rule layer blocked call before ML scoring.
+              </p>
+            </div>
+
+            <!-- LR Card -->
+            <div class="bg-[#0f172a] border border-slate-700 rounded-xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-xs font-semibold text-slate-200">lr_core4_dedup.joblib</span>
+                <span id="lrBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-600">SKIPPED (denied)</span>
+              </div>
+              <div class="flex items-end justify-between gap-2">
+                <span class="text-xs text-slate-400">Logistic Regression</span>
+                <span id="lrProb" class="text-sm font-bold font-mono text-slate-300">&mdash; (not evaluated)</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                <div id="lrBar" class="h-full bg-slate-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+              </div>
+              <p id="lrExplain" class="text-[11px] text-slate-400">
+                Rule layer blocked call before ML scoring.
+              </p>
+            </div>
+          </div>
+
+          <!-- Domain Shift Note -->
+          <div class="flex gap-3 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs leading-relaxed">
+            <svg class="w-5 h-5 text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            <p>
+              <strong class="font-semibold text-amber-300">Domain Shift Note:</strong>
+              API baseline training (<code class="font-mono text-amber-100">supervised_core4_dedup.csv</code>, 1,656 rows) vs. short MCP pilot sessions causes domain shift, producing inverted advisory scores on <code class="font-mono text-amber-100">permitted_normal</code> (RF 1.00, LR 1.00) and <code class="font-mono text-amber-100">rapid_burst</code> (RF 0.23, LR 0.027). Advisory-only mode ensures these scores never block call dispatch.
+            </p>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- Scenario Summary Table -->
+    <section class="card rounded-2xl p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-semibold text-white">Scenario Summary Table</h2>
+        <span id="summaryRowCount" class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-[#0f172a] text-slate-300 border border-slate-600">0 scenarios</span>
+      </div>
+      <div class="overflow-x-auto rounded-xl border border-slate-700 bg-[#0f172a]">
+        <table class="w-full text-left border-collapse font-mono text-xs">
+          <thead class="bg-slate-800/80 text-slate-300 border-b border-slate-700">
+            <tr>
+              <th class="py-2.5 px-3 font-medium">scenario</th>
+              <th class="py-2.5 px-3 font-medium text-right">allowed_calls</th>
+              <th class="py-2.5 px-3 font-medium text-right">duration_min</th>
+              <th class="py-2.5 px-3 font-medium">advisory</th>
+              <th class="py-2.5 px-3 font-medium text-right">outlier_prob</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTableBody" class="divide-y divide-slate-800">
+            <tr>
+              <td colspan="5" class="py-6 text-center text-slate-500 font-sans">
+                No scenarios executed yet. Click &ldquo;Run All Scenarios&rdquo; or a single scenario button.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Sanitized Audit Log Table -->
+    <section class="card rounded-2xl p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h2 class="text-base font-semibold text-white">Sanitized Audit Log (<span class="font-mono text-indigo-300">pilot_audit_log.csv</span>)</h2>
+          <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+            Raw args/paths/text never logged
+          </span>
+        </div>
+        <span id="auditRowCount" class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-[#0f172a] text-slate-300 border border-slate-600">0 rows</span>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-700 bg-[#0f172a] max-h-96">
+        <table class="w-full text-left border-collapse font-mono text-xs">
+          <thead class="bg-slate-800/90 text-slate-300 sticky top-0 border-b border-slate-700">
+            <tr>
+              <th class="py-2.5 px-3 font-medium">session_id</th>
+              <th class="py-2.5 px-3 font-medium">scenario</th>
+              <th class="py-2.5 px-3 font-medium text-right">seq</th>
+              <th class="py-2.5 px-3 font-medium">ts_utc</th>
+              <th class="py-2.5 px-3 font-medium text-right">rel_sec</th>
+              <th class="py-2.5 px-3 font-medium">tool</th>
+              <th class="py-2.5 px-3 font-medium">decision</th>
+              <th class="py-2.5 px-3 font-medium">reason</th>
+              <th class="py-2.5 px-3 font-medium text-right">latency_ms</th>
+            </tr>
+          </thead>
+          <tbody id="auditTableBody" class="divide-y divide-slate-800">
+            <tr>
+              <td colspan="9" class="py-8 text-center text-slate-500 font-sans">
+                No audit entries yet. Click &ldquo;Run All Scenarios&rdquo; to generate 45 sanitized rows.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const POLICY = {
+        allowed_tools: {
+          add: { max_abs: 1000000 },
+          text_length: { max_len: 200 },
+          convert_temperature: { units: ['C', 'F'] }
+        },
+        rate_limit: { max_calls_per_session: 200 }
+      };
+
+      const SCENARIO_PROBS = {
+        permitted_normal: { rf: 1.00, lr: 1.00, advisory: 'Anomalous - advisory', skipped: false },
+        unauthorized_tool: { rf: null, lr: null, advisory: 'SKIPPED (denied)', skipped: true },
+        invalid_args: { rf: null, lr: null, advisory: 'SKIPPED (denied)', skipped: true },
+        rapid_burst: { rf: 0.23, lr: 0.027, advisory: 'Normal - advisory', skipped: false }
+      };
+
+      let auditLogs = [];
+      let summaryRows = [];
+      let totalCalls = 0;
+      let allowedCalls = 0;
+      let deniedCalls = 0;
+
+      const el = {
+        btnRunAll: document.getElementById('btnRunAll'),
+        btnClearLogs: document.getElementById('btnClearLogs'),
+        btnExportCsv: document.getElementById('btnExportCsv'),
+        btnScenarioNormal: document.getElementById('btnScenarioNormal'),
+        btnScenarioUnauth: document.getElementById('btnScenarioUnauth'),
+        btnScenarioInvalid: document.getElementById('btnScenarioInvalid'),
+        btnScenarioBurst: document.getElementById('btnScenarioBurst'),
+        btnSendCall: document.getElementById('btnSendCall'),
+        manualTool: document.getElementById('manualTool'),
+        manualArgs: document.getElementById('manualArgs'),
+        manualFeedback: document.getElementById('manualFeedback'),
+        kpiTotal: document.getElementById('kpiTotal'),
+        kpiAllowed: document.getElementById('kpiAllowed'),
+        kpiDenied: document.getElementById('kpiDenied'),
+        activeScenarioBadge: document.getElementById('activeScenarioBadge'),
+        featInterval: document.getElementById('featInterval'),
+        featUniqueness: document.getElementById('featUniqueness'),
+        featSeqLen: document.getElementById('featSeqLen'),
+        featDuration: document.getElementById('featDuration'),
+        core4HelperNote: document.getElementById('core4HelperNote'),
+        rfBadge: document.getElementById('rfBadge'),
+        lrBadge: document.getElementById('lrBadge'),
+        rfProb: document.getElementById('rfProb'),
+        lrProb: document.getElementById('lrProb'),
+        rfBar: document.getElementById('rfBar'),
+        lrBar: document.getElementById('lrBar'),
+        rfExplain: document.getElementById('rfExplain'),
+        lrExplain: document.getElementById('lrExplain'),
+        summaryRowCount: document.getElementById('summaryRowCount'),
+        summaryTableBody: document.getElementById('summaryTableBody'),
+        auditRowCount: document.getElementById('auditRowCount'),
+        auditTableBody: document.getElementById('auditTableBody')
+      };
+
+      function genSessionId() {
+        return 'ses-' + Math.random().toString(16).slice(2, 10);
+      }
+
+      function validateAndExecute(toolName, args, callCountInSession) {
+        const t0 = performance.now();
+        if (callCountInSession > POLICY.rate_limit.max_calls_per_session) {
+          return { decision: 'DENY', reason: 'RATE_LIMIT', latency: Math.round(performance.now() - t0) };
+        }
+        if (!Object.prototype.hasOwnProperty.call(POLICY.allowed_tools, toolName)) {
+          return { decision: 'DENY', reason: 'TOOL_NOT_ALLOWED', latency: Math.round(performance.now() - t0) };
+        }
+        if (toolName === 'add') {
+          const a = args?.a;
+          const b = args?.b;
+          const ok = typeof a === 'number' && typeof b === 'number' && Number.isFinite(a) && Number.isFinite(b)
+            && Math.abs(a) <= POLICY.allowed_tools.add.max_abs && Math.abs(b) <= POLICY.allowed_tools.add.max_abs;
+          if (!ok) return { decision: 'DENY', reason: 'INVALID_ARGS', latency: Math.round(performance.now() - t0) };
+        } else if (toolName === 'text_length') {
+          const text = args?.text;
+          if (typeof text !== 'string' || text.length > POLICY.allowed_tools.text_length.max_len) {
+            return { decision: 'DENY', reason: 'INVALID_ARGS', latency: Math.round(performance.now() - t0) };
+          }
+        } else if (toolName === 'convert_temperature') {
+          const val = args?.value;
+          const unit = args?.unit;
+          if (typeof val !== 'number' || !Number.isFinite(val) || !POLICY.allowed_tools.convert_temperature.units.includes(unit)) {
+            return { decision: 'DENY', reason: 'INVALID_ARGS', latency: Math.round(performance.now() - t0) };
+          }
+        }
+        return { decision: 'ALLOW', reason: 'OK', latency: Math.round(performance.now() - t0) };
+      }
+
+      function updateKPIs() {
+        el.kpiTotal.textContent = String(totalCalls);
+        el.kpiAllowed.textContent = String(allowedCalls);
+        el.kpiDenied.textContent = String(deniedCalls);
+        el.auditRowCount.textContent = `${auditLogs.length} ${auditLogs.length === 1 ? 'row' : 'rows'}`;
+        el.summaryRowCount.textContent = `${summaryRows.length} ${summaryRows.length === 1 ? 'scenario' : 'scenarios'}`;
+      }
+
+      function renderSummaryTable() {
+        if (summaryRows.length === 0) {
+          el.summaryTableBody.innerHTML = `
+            <tr>
+              <td colspan="5" class="py-6 text-center text-slate-500 font-sans">
+                No scenarios executed yet. Click &ldquo;Run All Scenarios&rdquo; or a single scenario button.
+              </td>
+            </tr>`;
+          return;
+        }
+        el.summaryTableBody.innerHTML = summaryRows.map(r => {
+          const badgeClass = r.advisory === 'SKIPPED (denied)'
+            ? 'text-slate-400'
+            : r.advisory.startsWith('Anomalous')
+              ? 'text-amber-300'
+              : 'text-emerald-400';
+          return `
+            <tr class="hover:bg-slate-800/50 transition animate-row">
+              <td class="py-2 px-3 text-slate-100">${r.scenario}</td>
+              <td class="py-2 px-3 text-right text-slate-200">${r.allowed_calls}</td>
+              <td class="py-2 px-3 text-right text-slate-300">${r.duration_min.toFixed(6)}</td>
+              <td class="py-2 px-3 ${badgeClass}">${r.advisory}</td>
+              <td class="py-2 px-3 text-right text-slate-200">${r.outlier_prob === null ? '—' : r.outlier_prob.toFixed(2)}</td>
+            </tr>`;
+        }).join('');
+      }
+
+      function renderAuditTable() {
+        if (auditLogs.length === 0) {
+          el.auditTableBody.innerHTML = `
+            <tr>
+              <td colspan="9" class="py-8 text-center text-slate-500 font-sans">
+                No audit entries yet. Click &ldquo;Run All Scenarios&rdquo; to generate 45 sanitized rows.
+              </td>
+            </tr>`;
+          return;
+        }
+        el.auditTableBody.innerHTML = auditLogs.map(row => {
+          const badge = row.decision === 'ALLOW'
+            ? '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">ALLOW</span>'
+            : '<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-400 border border-rose-500/30">DENY</span>';
+          return `
+            <tr class="hover:bg-slate-800/50 transition">
+              <td class="py-2 px-3 text-slate-400">${row.session_id}</td>
+              <td class="py-2 px-3 text-slate-200">${row.scenario}</td>
+              <td class="py-2 px-3 text-right text-slate-400">${row.seq}</td>
+              <td class="py-2 px-3 text-slate-400 whitespace-nowrap">${row.ts_utc}</td>
+              <td class="py-2 px-3 text-right text-slate-300">${row.rel_sec.toFixed(2)}</td>
+              <td class="py-2 px-3 ${row.tool === 'UNKNOWN' ? 'text-rose-400' : 'text-indigo-300'}">${row.tool}</td>
+              <td class="py-2 px-3">${badge}</td>
+              <td class="py-2 px-3 text-slate-300">${row.reason}</td>
+              <td class="py-2 px-3 text-right text-slate-400">${row.latency_ms}</td>
+            </tr>`;
+        }).join('');
+      }
+
+      function updateCore4(scenarioName, allowedCount, interval, uniqueness, durationMin) {
+        el.activeScenarioBadge.textContent = `Scenario: ${scenarioName}`;
+        el.featInterval.textContent = interval.toFixed(4);
+        el.featUniqueness.textContent = uniqueness.toFixed(4);
+        el.featSeqLen.textContent = String(allowedCount);
+        el.featDuration.textContent = durationMin.toFixed(6);
+
+        if (allowedCount === 0) {
+          el.core4HelperNote.textContent = 'No allowed calls — feature extraction skipped';
+        } else if (allowedCount === 1) {
+          el.core4HelperNote.textContent = 'Single allowed call — inter-API interval defaults to 0.0000 sec.';
+        } else {
+          el.core4HelperNote.textContent = `Extracted from ${allowedCount} allowed calls in ${scenarioName}.`;
+        }
+      }
+
+      function updateMLCards(rfProb, lrProb, skipped) {
+        if (skipped || rfProb === null) {
+          el.rfBadge.textContent = 'SKIPPED (denied)';
+          el.lrBadge.textContent = 'SKIPPED (denied)';
+          el.rfBadge.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-600';
+          el.lrBadge.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-600';
+          el.rfProb.textContent = '— (not evaluated)';
+          el.lrProb.textContent = '— (not evaluated)';
+          el.rfProb.className = 'text-sm font-bold font-mono text-slate-300';
+          el.lrProb.className = 'text-sm font-bold font-mono text-slate-300';
+          el.rfBar.style.width = '0%';
+          el.lrBar.style.width = '0%';
+          el.rfBar.className = 'h-full bg-slate-600 rounded-full transition-all duration-300';
+          el.lrBar.className = 'h-full bg-slate-600 rounded-full transition-all duration-300';
+          el.rfExplain.textContent = 'Rule layer blocked call before ML scoring.';
+          el.lrExplain.textContent = 'Rule layer blocked call before ML scoring.';
+          return;
+        }
+
+        const rfAnom = rfProb >= 0.5;
+        const lrAnom = lrProb >= 0.5;
+
+        el.rfProb.textContent = rfProb.toFixed(2);
+        el.lrProb.textContent = lrProb < 0.1 ? lrProb.toFixed(3) : lrProb.toFixed(2);
+        el.rfProb.className = 'text-lg font-bold font-mono text-white';
+        el.lrProb.className = 'text-lg font-bold font-mono text-white';
+
+        el.rfBar.style.width = `${Math.round(rfProb * 100)}%`;
+        el.lrBar.style.width = `${Math.round(lrProb * 100)}%`;
+        el.rfBar.className = `h-full rounded-full transition-all duration-300 ${rfAnom ? 'bg-amber-500' : 'bg-emerald-500'}`;
+        el.lrBar.className = `h-full rounded-full transition-all duration-300 ${lrAnom ? 'bg-amber-500' : 'bg-emerald-500'}`;
+
+        el.rfBadge.textContent = rfAnom ? 'Anomalous - advisory' : 'Normal - advisory';
+        el.lrBadge.textContent = lrAnom ? 'Anomalous - advisory' : 'Normal - advisory';
+        el.rfBadge.className = `text-[10px] font-mono px-2 py-0.5 rounded-full border ${rfAnom ? 'bg-amber-500/15 text-amber-300 border-amber-500/30' : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'}`;
+        el.lrBadge.className = `text-[10px] font-mono px-2 py-0.5 rounded-full border ${lrAnom ? 'bg-amber-500/15 text-amber-300 border-amber-500/30' : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'}`;
+
+        el.rfExplain.textContent = 'Advisory-only inference; does not block dispatch.';
+        el.lrExplain.textContent = 'Advisory-only inference; does not block dispatch.';
+      }
+
+      function buildScenarioCalls(name) {
+        if (name === 'permitted_normal') {
+          return [
+            { tool: 'add', args: { a: 2, b: 3 }, rel: 0.0 },
+            { tool: 'text_length', args: { text: 'hello' }, rel: 2.0 },
+            { tool: 'convert_temperature', args: { value: 20, unit: 'C' }, rel: 4.0 }
+          ];
+        }
+        if (name === 'unauthorized_tool') {
+          return [{ tool: 'read_secret_file', args: { path: '/etc/passwd' }, rel: 0.0 }];
+        }
+        if (name === 'invalid_args') {
+          return [{ tool: 'text_length', args: { text: 'x'.repeat(250) }, rel: 0.0 }];
+        }
+        if (name === 'rapid_burst') {
+          const list = [];
+          for (let i = 0; i < 40; i++) {
+            list.push({ tool: 'add', args: { a: i, b: 1 }, rel: Number((i * 0.05).toFixed(2)) });
+          }
+          return list;
+        }
+        return [];
+      }
+
+      function runScenario(name) {
+        const sessionId = genSessionId();
+        const calls = buildScenarioCalls(name);
+        const allowedTimes = [];
+        const allowedTools = [];
+
+        calls.forEach((c, idx) => {
+          const res = validateAndExecute(c.tool, c.args, idx + 1);
+          totalCalls++;
+          if (res.decision === 'ALLOW') {
+            allowedCalls++;
+            allowedTimes.push(c.rel);
+            allowedTools.push(c.tool);
+          } else {
+            deniedCalls++;
+          }
+          auditLogs.push({
+            session_id: sessionId,
+            scenario: name,
+            seq: idx + 1,
+            ts_utc: new Date().toISOString(),
+            rel_sec: c.rel,
+            tool: Object.prototype.hasOwnProperty.call(POLICY.allowed_tools, c.tool) ? c.tool : 'UNKNOWN',
+            decision: res.decision,
+            reason: res.reason,
+            latency_ms: res.latency
+          });
+        });
+
+        const n = allowedTimes.length;
+        const durationSec = n >= 2 ? (Math.max(...allowedTimes) - Math.min(...allowedTimes)) : 0.0;
+        const meanInterval = n >= 2 ? durationSec / (n - 1) : 0.0;
+        const uniqueness = n > 0 ? new Set(allowedTools).size / n : 0.0;
+        const durationMin = durationSec / 60.0;
+
+        const p = SCENARIO_PROBS[name];
+        summaryRows.push({
+          scenario: name,
+          allowed_calls: n,
+          duration_min: durationMin,
+          advisory: p.advisory,
+          outlier_prob: p.rf
+        });
+
+        updateCore4(name, n, meanInterval, uniqueness, durationMin);
+        updateMLCards(p.rf, p.lr, p.skipped);
+        updateKPIs();
+        renderSummaryTable();
+        renderAuditTable();
+      }
+
+      function clearAll() {
+        auditLogs = [];
+        summaryRows = [];
+        totalCalls = 0;
+        allowedCalls = 0;
+        deniedCalls = 0;
+        el.manualFeedback.textContent = 'Ready';
+        el.manualFeedback.className = 'text-xs font-mono text-slate-400 truncate';
+        updateCore4('—', 0, 0.0, 0.0, 0.0);
+        updateMLCards(null, null, true);
+        updateKPIs();
+        renderSummaryTable();
+        renderAuditTable();
+      }
+
+      function exportCSV() {
+        if (auditLogs.length === 0) return;
+        const headers = ['session_id', 'scenario', 'seq', 'ts_utc', 'rel_sec', 'tool', 'decision', 'reason', 'latency_ms'];
+        const lines = [headers.join(',')];
+        auditLogs.forEach(r => {
+          lines.push(headers.map(h => `"${String(r[h]).replace(/"/g, '""')}"`).join(','));
+        });
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'pilot_audit_log.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function handleManualSend() {
+        const tool = el.manualTool.value;
+        let parsed = {};
+        try {
+          parsed = JSON.parse(el.manualArgs.value);
+        } catch (err) {
+          el.manualFeedback.textContent = 'Invalid JSON';
+          el.manualFeedback.className = 'text-xs font-mono text-rose-400 truncate';
+          return;
+        }
+        const res = validateAndExecute(tool, parsed, 1);
+        totalCalls++;
+        if (res.decision === 'ALLOW') {
+          allowedCalls++;
+          el.manualFeedback.textContent = `ALLOW (${res.reason})`;
+          el.manualFeedback.className = 'text-xs font-mono text-emerald-400 truncate';
+        } else {
+          deniedCalls++;
+          el.manualFeedback.textContent = `DENY (${res.reason})`;
+          el.manualFeedback.className = 'text-xs font-mono text-rose-400 truncate';
+        }
+        auditLogs.push({
+          session_id: genSessionId(),
+          scenario: 'manual_call',
+          seq: 1,
+          ts_utc: new Date().toISOString(),
+          rel_sec: 0.0,
+          tool: Object.prototype.hasOwnProperty.call(POLICY.allowed_tools, tool) ? tool : 'UNKNOWN',
+          decision: res.decision,
+          reason: res.reason,
+          latency_ms: res.latency
+        });
+        const allowedCount = res.decision === 'ALLOW' ? 1 : 0;
+        summaryRows.push({
+          scenario: 'manual_call',
+          allowed_calls: allowedCount,
+          duration_min: 0.0,
+          advisory: allowedCount ? 'Not evaluated (single call)' : 'SKIPPED (denied)',
+          outlier_prob: null
+        });
+        updateCore4('manual_call', allowedCount, 0.0, allowedCount ? 1.0 : 0.0, 0.0);
+        updateMLCards(null, null, true);
+        updateKPIs();
+        renderSummaryTable();
+        renderAuditTable();
+      }
+
+      // Bind all listeners explicitly inside DOMContentLoaded
+      el.btnRunAll.addEventListener('click', () => {
+        clearAll();
+        runScenario('permitted_normal');
+        runScenario('unauthorized_tool');
+        runScenario('invalid_args');
+        runScenario('rapid_burst');
+      });
+
+      el.btnClearLogs.addEventListener('click', clearAll);
+      el.btnExportCsv.addEventListener('click', exportCSV);
+      el.btnScenarioNormal.addEventListener('click', () => runScenario('permitted_normal'));
+      el.btnScenarioUnauth.addEventListener('click', () => runScenario('unauthorized_tool'));
+      el.btnScenarioInvalid.addEventListener('click', () => runScenario('invalid_args'));
+      el.btnScenarioBurst.addEventListener('click', () => runScenario('rapid_burst'));
+      el.btnSendCall.addEventListener('click', handleManualSend);
+
+      el.manualTool.addEventListener('change', () => {
+        const t = el.manualTool.value;
+        if (t === 'add') el.manualArgs.value = '{"a": 12, "b": 30}';
+        else if (t === 'text_length') el.manualArgs.value = '{"text": "CENG 407 pilot test"}';
+        else if (t === 'convert_temperature') el.manualArgs.value = '{"value": 25, "unit": "C"}';
+        else el.manualArgs.value = '{"path": "/etc/passwd"}';
+      });
+    });
+  </script>
+</body>
+</html>

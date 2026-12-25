@@ -1,0 +1,8 @@
+{
+  "allowed_tools": {
+    "add": {"max_abs": 1000000},
+    "text_length": {"max_len": 200},
+    "convert_temperature": {"units": ["C", "F"]}
+  },
+  "rate_limit": {"max_calls_per_session": 200}
+}

@@ -1,0 +1,14 @@
+{
+  "source_rows": 1695,
+  "removed_exact_duplicates": 39,
+  "dedup_rows": 1656,
+  "target_before": {
+    "0": 1106,
+    "1": 589
+  },
+  "target_after": {
+    "0": 1106,
+    "1": 550
+  },
+  "remaining_duplicates": 0
+}

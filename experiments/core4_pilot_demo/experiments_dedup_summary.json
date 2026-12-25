@@ -1,0 +1,41 @@
+{
+  "rows": 1656,
+  "test_metrics": {
+    "RF_dedup_fresh": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "roc_auc": 1.0
+    },
+    "LR_dedup_fresh": {
+      "accuracy": 0.988,
+      "precision": 1.0,
+      "recall": 0.9636,
+      "f1": 0.9815,
+      "roc_auc": 1.0
+    }
+  },
+  "ablation_5fold_cv": {
+    "all_core4": {
+      "cv_acc_mean": 0.997,
+      "cv_f1_mean": 0.9955
+    },
+    "drop_inter_api_access_duration(sec)": {
+      "cv_acc_mean": 0.997,
+      "cv_f1_mean": 0.9955
+    },
+    "drop_api_access_uniqueness": {
+      "cv_acc_mean": 0.9976,
+      "cv_f1_mean": 0.9963
+    },
+    "drop_sequence_length(count)": {
+      "cv_acc_mean": 0.9807,
+      "cv_f1_mean": 0.9705
+    },
+    "drop_vsession_duration(min)": {
+      "cv_acc_mean": 0.9976,
+      "cv_f1_mean": 0.9964
+    }
+  }
+}
