@@ -1,0 +1,5 @@
+PySide6==6.11.0
+mcp==2.4.0
+pandas
+joblib
+scikit-learn==1.9.1
