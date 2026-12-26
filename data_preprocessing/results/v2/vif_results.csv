@@ -1,0 +1,16 @@
+Feature Set,Feature,R_squared,VIF
+Exp 9,inter_api_access_duration(sec),0.025768023566980047,1.0264495768875552
+Exp 9,api_access_uniqueness,0.011225290998095216,1.0113527286811637
+Exp 9,sequence_length(count),0.01340694323155045,1.0135891319521997
+Exp 9,vsession_duration(sec),0.03824172899055889,1.039762308412925
+Exp 10,calls_per_session,0.051002688807146646,1.0537437653464352
+Exp 10,api_access_uniqueness,0.03965032459088358,1.0412873827171256
+Exp 10,inter_api_access_duration(sec),0.027278979361399336,1.0280439908078582
+Exp 10,vsession_duration(sec),0.07565194663606178,1.0818435721920385
+All Original Numerical Features,inter_api_access_duration(sec),0.027688855066764884,1.0284773605764501
+All Original Numerical Features,api_access_uniqueness,0.17511665899152362,1.2122926361652928
+All Original Numerical Features,sequence_length(count),0.0235831206056053,1.0241527170446216
+All Original Numerical Features,vsession_duration(sec),0.03973260791405542,1.0413766084754228
+All Original Numerical Features,num_sessions,0.8821592389655939,8.486028019693702
+All Original Numerical Features,num_users,0.8843185755928588,8.644430211029352
+All Original Numerical Features,num_unique_apis,0.2956644529558409,1.4197778377034034
