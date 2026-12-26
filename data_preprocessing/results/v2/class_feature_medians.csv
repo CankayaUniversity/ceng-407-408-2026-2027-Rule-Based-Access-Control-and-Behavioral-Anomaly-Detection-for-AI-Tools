@@ -1,0 +1,5 @@
+,normal,outlier
+sequence_length(count),16.719576719576718,21.0
+api_access_uniqueness,0.0114503816793893,0.4285714285714285
+inter_api_access_duration(sec),0.0010136319376825,0.1020128008192524
+vsession_duration(sec),11700.0,13560.0

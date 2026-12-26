@@ -19,8 +19,8 @@ from feature_engineering import add_engineered_features
 
 
 # Create results directory
-RESULTS_DIR = Path(__file__).resolve().parent / "results"
-RESULTS_DIR.mkdir(exist_ok=True)
+RESULTS_DIR = Path(__file__).resolve().parent / "results" / "v2"
+RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
 
 # Prepare feature sets
@@ -35,7 +35,7 @@ reduced_features = [
 
 time_features = [
     "inter_api_access_duration(sec)",
-    "vsession_duration(min)"
+    "vsession_duration(sec)"
 ]
 
 
@@ -70,14 +70,18 @@ experiments = {
         "num_unique_apis"
     ],
 
-    "Exp 9 - Uniqueness": time_features + [
+      "Exp 9 - Original Features": [
+        "inter_api_access_duration(sec)",
+        "api_access_uniqueness",
         "sequence_length(count)",
-        "api_access_uniqueness"
+        "vsession_duration(sec)"
     ],
 
-    "Exp 10 - Both Alternatives": time_features + [
+    "Exp 10 - Engineered Features": [
         "calls_per_session",
-        "api_access_uniqueness"
+        "api_access_uniqueness",
+        "inter_api_access_duration(sec)",
+        "vsession_duration(sec)"
     ],
 
     "Exp 11 - Request Interval": [
@@ -89,7 +93,7 @@ experiments = {
     "Exp 12 - Session Duration": [
         "calls_per_session",
         "api_access_uniqueness",
-        "vsession_duration(min)"
+        "vsession_duration(sec)"
     ]
 }
 

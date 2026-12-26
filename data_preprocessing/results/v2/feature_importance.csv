@@ -1,0 +1,68 @@
+Experiment,Feature,Importance
+Exp 1 - Baseline,ip_type_datacenter,0.015562884537719831
+Exp 1 - Baseline,ip_type_default,0.009991323227575734
+Exp 1 - Baseline,source_E,0.0009974568438053917
+Exp 1 - Baseline,source_F,0.0005474507607061081
+Exp 1 - Baseline,inter_api_access_duration(sec),0.07369483666081604
+Exp 1 - Baseline,api_access_uniqueness,0.16489332749694338
+Exp 1 - Baseline,sequence_length(count),0.022457175542823078
+Exp 1 - Baseline,num_sessions,0.26337191314840214
+Exp 1 - Baseline,num_users,0.3951391893728084
+Exp 1 - Baseline,num_unique_apis,0.049424550522525736
+Exp 1 - Baseline,vsession_duration(sec),0.003919891885874325
+Exp 2 - Reduced,ip_type_datacenter,0.0361833520682364
+Exp 2 - Reduced,ip_type_default,0.0276503558142181
+Exp 2 - Reduced,source_E,0.010832351647384192
+Exp 2 - Reduced,source_F,0.0077428173832955385
+Exp 2 - Reduced,inter_api_access_duration(sec),0.19330051354446132
+Exp 2 - Reduced,api_access_uniqueness,0.4681078983716404
+Exp 2 - Reduced,sequence_length(count),0.07629377093492551
+Exp 2 - Reduced,num_unique_apis,0.14413862672559083
+Exp 2 - Reduced,vsession_duration(sec),0.03575031351024788
+Exp 3 - Reduced + Engineered,ip_type_datacenter,0.024958914588672707
+Exp 3 - Reduced + Engineered,ip_type_default,0.0181348344281599
+Exp 3 - Reduced + Engineered,source_E,0.009206298954218812
+Exp 3 - Reduced + Engineered,source_F,0.005702859591620858
+Exp 3 - Reduced + Engineered,inter_api_access_duration(sec),0.1813858760469792
+Exp 3 - Reduced + Engineered,api_access_uniqueness,0.48175930616898016
+Exp 3 - Reduced + Engineered,sequence_length(count),0.0750170016819278
+Exp 3 - Reduced + Engineered,num_unique_apis,0.11413561730603583
+Exp 3 - Reduced + Engineered,vsession_duration(sec),0.02759690909784231
+Exp 3 - Reduced + Engineered,calls_per_session,0.062102382135562385
+Exp 4 - Baseline + Engineered,ip_type_datacenter,0.014837895178199698
+Exp 4 - Baseline + Engineered,ip_type_default,0.012465743589770846
+Exp 4 - Baseline + Engineered,source_E,0.0008837107986648326
+Exp 4 - Baseline + Engineered,source_F,5.3467461255659164e-05
+Exp 4 - Baseline + Engineered,inter_api_access_duration(sec),0.05357102097629828
+Exp 4 - Baseline + Engineered,api_access_uniqueness,0.21696186817705654
+Exp 4 - Baseline + Engineered,sequence_length(count),0.020987754821265532
+Exp 4 - Baseline + Engineered,num_sessions,0.24953028329391316
+Exp 4 - Baseline + Engineered,num_users,0.3625140048543561
+Exp 4 - Baseline + Engineered,num_unique_apis,0.04050785796886447
+Exp 4 - Baseline + Engineered,vsession_duration(sec),0.004098089590036088
+Exp 4 - Baseline + Engineered,calls_per_session,0.023588303290318732
+Exp 5 - MCP Candidates,calls_per_session,0.1955647004612692
+Exp 5 - MCP Candidates,api_access_uniqueness,0.8044352995387308
+Exp 6 - Uniqueness Only,api_access_uniqueness,1.0
+Exp 7 - Original Candidates,inter_api_access_duration(sec),0.45636424781197343
+Exp 7 - Original Candidates,vsession_duration(sec),0.12986188589337658
+Exp 7 - Original Candidates,sequence_length(count),0.15839248096544065
+Exp 7 - Original Candidates,num_unique_apis,0.2553813853292094
+Exp 8 - Session Calls,inter_api_access_duration(sec),0.4646022937715428
+Exp 8 - Session Calls,vsession_duration(sec),0.1278895782878848
+Exp 8 - Session Calls,calls_per_session,0.20558378933161445
+Exp 8 - Session Calls,num_unique_apis,0.201924338608958
+Exp 9 - Original Features,inter_api_access_duration(sec),0.21060241914379385
+Exp 9 - Original Features,api_access_uniqueness,0.6549217603477927
+Exp 9 - Original Features,sequence_length(count),0.09155954279772192
+Exp 9 - Original Features,vsession_duration(sec),0.042916277710691425
+Exp 10 - Engineered Features,calls_per_session,0.10614742684359794
+Exp 10 - Engineered Features,api_access_uniqueness,0.6528578315402347
+Exp 10 - Engineered Features,inter_api_access_duration(sec),0.21253151351446234
+Exp 10 - Engineered Features,vsession_duration(sec),0.028463228101704943
+Exp 11 - Request Interval,calls_per_session,0.171860688043353
+Exp 11 - Request Interval,api_access_uniqueness,0.5546941561847007
+Exp 11 - Request Interval,inter_api_access_duration(sec),0.2734451557719464
+Exp 12 - Session Duration,calls_per_session,0.17521275648670362
+Exp 12 - Session Duration,api_access_uniqueness,0.7016786058766619
+Exp 12 - Session Duration,vsession_duration(sec),0.12310863763663467

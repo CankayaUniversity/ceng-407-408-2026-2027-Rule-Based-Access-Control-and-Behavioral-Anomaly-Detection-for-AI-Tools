@@ -44,6 +44,20 @@ print("Remaining missing values:", df.isnull().sum().sum())
 print("\nClass distribution:")
 print(df["classification"].value_counts())
 
+# Time unit standardization
+# Convert session duration from minutes to seconds
+df["vsession_duration(sec)"] = df["vsession_duration(min)"] * 60
+
+# Remove original minute-based column
+df = df.drop(columns=["vsession_duration(min)"])
+
+# Verify time features
+print("\n--- Time Unit Standardization ---")
+print(df[[
+    "inter_api_access_duration(sec)",
+    "vsession_duration(sec)"
+]].head())
+
 # Separate features and target variable
 X = df.drop(columns=["_id", "classification"])
 y = df["classification"]
