@@ -57,6 +57,13 @@ We used a labeled API activity dataset as a **learning exercise** to practice da
 
 In the current prototype, the analysis runs offline. It can help the team investigate patterns such as repeated calls to one tool or unusually short intervals between requests. Predictions cannot grant access, block a call or override a policy decision. Live scoring remains future work.
 
+### Exploratory checks on this branch
+
+- [Offline transfer evaluation](experiments/mcp_transfer) compares session features and a history-based alert on two synthetic runs. Replay the results without downloading a model.
+- [Access checks](experiments/access_checks) exercise 39 local MCP requests against a separate test policy. The classifier has no role in these decisions.
+
+These experiments document the CENG 407 pilot. The desktop prototype and the independent CENG 408 evaluation remain separate.
+
 ## Technologies
 
 The project spans two semesters. CENG 407 covers the local prototype and exploratory analysis. CENG 408 will build on these tools to integrate advisory scoring and evaluate the system on independent MCP sessions.

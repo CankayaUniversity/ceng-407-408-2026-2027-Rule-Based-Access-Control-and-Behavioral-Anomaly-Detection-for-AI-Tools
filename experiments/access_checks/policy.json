@@ -1,0 +1,5 @@
+{
+  "math": ["add_numbers", "multiply_numbers"],
+  "text": ["count_words"],
+  "all": ["add_numbers", "multiply_numbers", "count_words"]
+}
