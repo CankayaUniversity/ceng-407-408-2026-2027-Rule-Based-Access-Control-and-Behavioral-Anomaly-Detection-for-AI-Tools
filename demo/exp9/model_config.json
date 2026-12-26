@@ -1,0 +1,31 @@
+{
+  "dataset": "API Access Behaviour Anomaly Dataset",
+  "experiment": "Exp 9",
+  "features": [
+    "inter_api_access_duration(sec)",
+    "vsession_duration(min)",
+    "sequence_length(count)",
+    "api_access_uniqueness"
+  ],
+  "source_sha256": "83b65c2dfd141df724315f174f7570eabe5189e4f94d656f6a4c88196565603f",
+  "raw_rows": 1699,
+  "clean_rows": 1674,
+  "training_rows": 1339,
+  "test_rows": 335,
+  "sklearn": "1.9.0",
+  "confusion_matrix": [
+    [
+      221,
+      0
+    ],
+    [
+      1,
+      113
+    ]
+  ],
+  "accuracy": 0.9970149253731343,
+  "files": {
+    "test.csv": "23ccea385ba1ab36e7da933d8e2623c091b6b3533b3d11e9c8236a14f99e8941",
+    "exp9.joblib": "4c0e710b5921b8739cfc7aa8828ca0b7170ff7eb84a384e2a94cb105d21d4971"
+  }
+}
