@@ -9,7 +9,7 @@ from sklearn.metrics import (
 )
 
 from preprocessing import X_train, X_test, y_train, y_test
-from feature_engineering import add_engineered_features
+
 
 
 # Define model directory
@@ -17,21 +17,17 @@ BASE_DIR = Path(__file__).resolve().parent
 MODEL_DIR = BASE_DIR / "models"
 MODEL_DIR.mkdir(exist_ok=True)
 
-# Apply feature engineering
-train_data = add_engineered_features(X_train)
-test_data = add_engineered_features(X_test)
-
-# Selected features from Experiment 10
+# Selected features from Experiment 9
 selected_features = [
-    "calls_per_session",
-    "api_access_uniqueness",
     "inter_api_access_duration(sec)",
-    "vsession_duration(min)"
+    "api_access_uniqueness",
+    "sequence_length(count)",
+    "vsession_duration(sec)"
 ]
 
 # Select model inputs
-X_train_final = train_data[selected_features]
-X_test_final = test_data[selected_features]
+X_train_final = X_train[selected_features]
+X_test_final = X_test[selected_features]
 
 print("\n--- Selected Features ---")
 print(selected_features)
@@ -77,6 +73,6 @@ print("\n--- Feature Importance ---")
 print(importance.to_string(index=False))
 
 # Save trained model
-joblib.dump(model, MODEL_DIR / "random_forest.joblib")
+joblib.dump(model, MODEL_DIR / "exp9_seconds.joblib")
 
 print("\nModel saved successfully.")

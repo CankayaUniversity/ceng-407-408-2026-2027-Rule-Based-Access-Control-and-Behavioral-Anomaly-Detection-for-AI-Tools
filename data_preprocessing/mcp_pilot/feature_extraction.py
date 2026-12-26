@@ -27,7 +27,6 @@ for session_id, session in logs.groupby("session_id"):
         - session["elapsed_seconds"].min()
     )
 
-    duration_min = duration_sec / 60
 
     avg_interval = session["elapsed_seconds"].diff().mean()
 
@@ -37,7 +36,7 @@ for session_id, session in logs.groupby("session_id"):
         "calls_per_session": call_count,
         "num_unique_tools": unique_tools,
         "tool_uniqueness": uniqueness,
-        "session_duration_min": duration_min,
+        "session_duration_sec": duration_sec,
         "avg_request_interval_sec": avg_interval
     })
 
@@ -48,7 +47,7 @@ features_df = features_df.sort_values("scenario")
 
 # Save extracted features
 features_df.to_csv(
-    LOG_DIR / "pilot_session_features.csv",
+    LOG_DIR / "pilot_session_features_v2.csv",
     index=False
 )
 
