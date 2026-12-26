@@ -1,0 +1,14 @@
+local_accounts.json
+*.csv
+*.joblib
+__pycache__/
+.venv/
+demo_files/report.txt
+*.log
+assets/
+activity.sqlite3*
+preferences_*.json
+*.lnk
+tools.json
+!exp9/exp9.joblib
+!exp9/test.csv
