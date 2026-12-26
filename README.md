@@ -53,7 +53,7 @@ Under the initial demo policy, `read_file` and `calculator` are allowed, while `
 
 ### Behavioral analysis
 
-We used a labeled API activity dataset as a **learning exercise** to practice data cleaning, feature engineering and classifier evaluation. The project's focus is behavior within MCP sessions.
+We used a labeled API activity dataset to train and evaluate classification models and investigate their transferability to MCP tool usage without retraining. The project's focus is behavior within MCP sessions.
 
 In the current prototype, the analysis runs offline. It can help the team investigate patterns such as repeated calls to one tool or unusually short intervals between requests. Predictions cannot grant access, block a call or override a policy decision. Live scoring remains future work.
 
