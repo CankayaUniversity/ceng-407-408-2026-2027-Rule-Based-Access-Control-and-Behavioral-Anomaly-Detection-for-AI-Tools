@@ -1,65 +1,62 @@
 # Rule-Based Access Control and Behavioral Anomaly Detection for AI Tools
 
-## Project Overview
+[CENG 407 Final Project Report](docs/CENG407_Final_Report.docx) · [Chapters](docs/) · [Wiki](https://github.com/CankayaUniversity/ceng-407-408-2026-2027-Rule-Based-Access-Control-and-Behavioral-Anomaly-Detection-for-AI-Tools/wiki) · [Demo](demo/) · [Installation and execution](https://github.com/CankayaUniversity/ceng-407-408-2026-2027-Rule-Based-Access-Control-and-Behavioral-Anomaly-Detection-for-AI-Tools/blob/feature/mcp-pilot/data_preprocessing/RUNNING.md)
 
-An AI assistant has permission to read a file. It reads the same file hundreds of times in one minute. Each request may be valid, but the pattern deserves a closer look.
+# Introduction &amp; Problem Statement
 
-Our goal is to **control which tools an AI application can use and identify unusual behavior across a session**. We use the Model Context Protocol (MCP) to connect a local client to tools. The server checks each request against explicit rules. A separate analysis examines how those tools are used over time.
+AI applications increasingly rely on external tools to perform operations such as reading files, processing data and executing calculations. The Model Context Protocol (MCP) provides a standardized way for AI applications to interact with these tools.
 
-The distinction matters. A burst of activity could come from a legitimate batch job. A behavior flag calls for review, while the access policy determines whether a tool may run.
+However, an individually authorized request may still be part of an unusual sequence of operations. For example, an AI agent may repeatedly access a permitted file within a short period. Traditional rule-based access control can verify individual requests but may overlook unusual behavioral patterns across a session.
 
-## Project Objectives
+This creates a need to examine both individual access decisions and session-level behavior while maintaining a clear separation between authorization and anomaly detection.
 
-- Require explicit permission for each tool and validate its inputs before execution.
-- Show users why a request was allowed or denied and whether an authorized operation succeeded.
-- Record enough context to review a sequence of requests without storing file contents in the activity log.
-- Study unusual patterns in MCP sessions using call frequency, tool diversity and timing.
-- Evaluate rule decisions and anomaly predictions separately, including false alarms and missed anomalies.
+## Project Aim
 
-## System Architecture
+The project aims to investigate how rule-based access control and machine learning-based behavioral analysis can complement each other in MCP environments.
 
-The desktop client sends a tool request to the local MCP server. The server checks permissions and inputs before execution. A solid arrow shows the live request flow. A dotted arrow marks the separate offline analysis.
+| Can this tool call proceed? | Is the session unusual? |
+| --- | --- |
+| A local MCP server checks each request against a configurable allowlist and validates its arguments before execution. | A Random Forest classifier is evaluated using behavioral features such as call frequency, timing and tool diversity. |
 
-```mermaid
-flowchart TD
-    A["Desktop interface"] --> B["MCP client"]
-    B --> C{"MCP server: tool allowed?"}
-    C -->|No| D["DENY: skip execution"]
-    C -->|Yes| E{"Valid inputs?"}
-    E -->|No| D
-    E -->|Yes| F["ALLOW: run tool"]
-    F -->|Success| G["Tool output"]
-    F -->|Failure| H["Execution error"]
-    D --> I["Log decision and timing in CSV"]
-    G --> I
-    H --> I
-    I --> J["Live Monitor: decision and outcome"]
-    I -.-> K["Offline: extract session features"]
-    K --> L["Random Forest"]
-    L --> M["Session classification for review"]
-    classDef allow fill:#d5f9e9,stroke:#16845b,color:#104937
-    classDef deny fill:#ffe3df,stroke:#c74842,color:#78211c
-    classDef offline fill:#eee8ff,stroke:#8265ca,color:#38246b
-    class F,G allow
-    class D,H deny
-    class K,L,M offline
-```
+Only the access rules determine whether a tool runs. Behavioral predictions remain advisory and cannot grant or revoke access.
 
-The activity log records the timestamp, session ID, tool, decision, reason and check duration. The desktop displays the operation result separately. Offline predictions have no path back to the access decision.
+## Research Questions
 
-### A request in practice
+• RQ1: How can rule-based access control be used to enforce tool permissions and validate input parameters in MCP environments?
 
-Under the initial demo policy, `read_file` and `calculator` are allowed, while `write_file` is denied. If a user requests a permitted file that does not exist, the policy can allow the request even though the read fails. Live Monitor lets the user distinguish the permission decision from the operation result.
+• RQ2: To what extent can behavioral patterns learned from API activity data be transferred to MCP tool sessions?
 
-### Behavioral analysis
+• RQ3: What limitations arise from differences between API activity data and MCP session behavior when applying a trained anomaly detection model?
 
-We used a labeled API activity dataset to train and evaluate classification models and investigate their transferability to MCP tool usage without retraining. The project's focus is behavior within MCP sessions.
+## Project Significance
 
-In the current prototype, the analysis runs offline. It can help the team investigate patterns such as repeated calls to one tool or unusually short intervals between requests. Predictions cannot grant access, block a call or override a policy decision. Live scoring remains future work.
+The project addresses the limitations of evaluating AI tool requests individually by investigating behavioral patterns across multiple interactions.
+
+It also examines whether an API-trained machine learning model can be applied to MCP environments without retraining and which limitations arise.
+
+## 2. System Architecture
+
+Access decisions (ALLOW / DENY) and anomaly scores are produced separately. Policy rules and input validation determine whether a tool may run. Model outputs are advisory and never grant, block or override execution.
+
+**Roles and Components**
+
+• Admin: Manages registered tools and shared policy rules (ALLOW / DENY, with default denial for unlisted or removed rules), views all local sessions in Activity Logs and inspects advisory scores.
+
+• User: Sends tool requests through the client, sees only the requests of the current sign-in and cannot change shared policies.
+
+• Client and MCP server: The client sends tool requests over stdio. The server enforces the allowlist and checks parameters and paths, including numeric bounds, symbolic links, permitted file names and write size. It measures the duration of each rule check and records the request without raw arguments, file contents or credentials.
+
+• Behavioral scoring layer: The admin interface uses the saved Exp 9 Random Forest to evaluate each session after its second request and again after each subsequent request. Allowed and denied attempts both contribute to the session history, although a denied request skips tool execution. Counting denied attempts can shift the timing and volume features relative to the API records.
+
+Classification classes. The Random Forest is trained on the two classes of the API training dataset, normal and outlier. The training partition contains 885 normal and 454 outlier records. The test partition contains 221 normal and 114 outlier records. Outlier is the positive class for precision, recall and F1. The desktop interface shows the same classes as Normal and Anomalous. An outlier is an unusual record, not a confirmed attack.
+
+The Admin and User roles determine which interface features and records are available. Tool permissions are shared across accounts. Administrators can create and delete custom tools, edit individual rules, or review pending changes from a JSON rule set before applying them.
+
+<p align="center"><img src="docs/images/image6.png" alt="System Architecture"></p>
+
+An ALLOW decision authorizes an execution attempt. For example, a permitted file read may still fail if the file is missing. Model predictions never change the recorded decision.
 
 ## Technologies
-
-The project spans two semesters. CENG 407 covers the local prototype and exploratory analysis. CENG 408 will build on these tools to integrate advisory scoring and evaluate the system on independent MCP sessions.
 
 ### Application and access control
 
@@ -88,12 +85,17 @@ The project spans two semesters. CENG 407 covers the local prototype and explora
 | Git and GitHub | Track code changes and organize work across development branches. |
 | GitHub Wiki and Markdown | Maintain the project plan, technical documentation and research notes. |
 
-### Planned work for CENG 408
+## 5. Work planned for CENG 408
 
-- **Integration:** Connect the saved scoring pipeline to the desktop monitor. Keep rule decisions independent of model predictions.
-- **Model evaluation:** Compare Random Forest with a baseline on independently labeled MCP sessions. Report false alarms, missed anomalies, precision, recall and F1.
-- **System testing:** Expand automated coverage to at least 30 policy and input validation cases. Measure access-check overhead separately from inference latency.
+• B1 and B5 (Başak Akdoğan): Complete the integration of the interface and advisory scoring. Measure scoring latency separately from policy checks.
 
+• B2 and B6 (Berranur Yüceaktaş): Fix units and feature definitions, move the desktop model to seconds, define the realistic session procedure and prepare independently labeled MCP sessions without the pilots.
+
+• B3 and B7 (Elvin Peren Demirel): Repeat the experiments with multiple seeds, compare the forest with a simple baseline, freeze the pipeline and threshold, and evaluate transfer with precision, recall, F1 and an error analysis.
+
+• B4 and B8 (Sena Şimşek): Extend the default-deny rules and privacy-preserving logs. Automate at least 30 policy and schema checks.
+
+• B9 (Team): Prepare the final report, the Appendix A revision and the defense.
 
 <h2 align="center"> Project Team</h2>
 

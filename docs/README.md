@@ -1,16 +1,16 @@
-# Project Documentation
+# [CENG 407 Final Project Report](CENG407_Final_Report.docx)
 
-
-
-This directory contains the documentation and reports
-
-prepared throughout the CENG 407–408 project.
-
-
-
-## Project Title
-
-
-
-Rule-Based Access Control and Behavioral Anomaly Detection for AI Tools
-
+- [Abstract](Abstract.md)
+- [Introduction & Problem Statement](Introduction-&-Problem-Statement.md)
+- [Project Plan](Project-Plan.md)
+- [Literature & Related Work](Literature-&-Related-Work.md)
+- [Datasets and Preprocessing](Datasets&Preprocessing.md)
+- [Methodology](Methodology.md)
+- [Experiments and Experimental Results](Experiments-and-Experimental-Results.md)
+- [Discussion](Discussion.md)
+- [Desktop Demo Implementation](Desktop-Demo-Implementation.md)
+- [GitHub Development Process](GitHub-Development-Process.md)
+- [Conclusion](Conclusion.md)
+- [References](References.md)
+- [APPENDIX A: Mandatory Project Report Supplement Form](Appendix_A.pdf)
+- [Appendix B: Dataset Licence Information](Appendix-B.md)
