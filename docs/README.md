@@ -1,4 +1,4 @@
-\# Project Documentation
+# Project Documentation
 
 
 
@@ -8,7 +8,7 @@ prepared throughout the CENG 407–408 project.
 
 
 
-\## Project Title
+## Project Title
 
 
 
