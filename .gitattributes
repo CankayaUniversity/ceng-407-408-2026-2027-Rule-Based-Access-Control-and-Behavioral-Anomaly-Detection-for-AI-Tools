@@ -1,1 +1,43 @@
+
+# ==================================================
+# CENG 407-408 Senior Project
+# Rule-Based Access Control and Behavioral
+# Anomaly Detection for AI Tools
+# ==================================================
+
+# Default file handling
+* text=auto
+
+# Python, MCP and machine learning
+*.py text eol=lf
+*.ipynb text eol=lf
+
+# Configuration and policy files
+*.json text eol=lf
+
+# Datasets, activity logs and experimental results
+*.csv text eol=lf
+
+# Random Forest model artifacts
+*.joblib binary
+
+# Project documentation and reports
+*.md text eol=lf
+*.txt text eol=lf
+*.pdf binary
+*.docx binary
+
+# Interface and visualization assets
+*.html text eol=lf
+*.png binary
+*.ico binary
+
+# Windows launcher
+*.cmd text eol=crlf
+
+# Git configuration files
+.gitattributes text eol=lf
+.gitignore text eol=lf
+
+# GitHub Linguist language detection
 demo/*.py -linguist-documentation
