@@ -1,356 +1,187 @@
-# Data Preprocessing and Behavioral Anomaly Detection
+# Datasets and Preprocessing
 
-This directory contains the exploratory data analysis, preprocessing,
-feature engineering, machine learning experiments, and preliminary
-MCP transfer evaluation conducted as part of our graduation project.
+This chapter describes the API dataset, its preparation and the analysis that informed feature selection. The experiments and their results follow the Methodology chapter. Exp 9 and Exp 10 denote the two candidate feature sets defined in Methodology, Section 5. The twelve experiments, the API test and the six-session pilot use seconds for all intervals and durations. The desktop model and one exploratory study use minutes for session duration, and their results are reported separately. We will align the desktop model to seconds in CENG 408. Appendix B gives the licence information of the dataset.
 
-## 1. Dataset Overview
+## 1. Dataset and analytical scope
 
-The supervised API access behavior dataset contains 1,699 records
-and 12 columns. It provides labeled behavioral information for
-normal and anomalous API access patterns.
+We selected the API Access Behaviour Anomaly Dataset [13] because the supervised file pairs behavioral measurements with binary labels. It supports comparisons of volume, diversity and timing without reading request contents. All retained rows summarize two or more sessions. The MCP pilot observes one session at a time.
 
-The following preprocessing steps were applied:
+The classification column defines two classes, normal and outlier. The raw file contains 1,106 normal and 593 outlier records. The labels come from the dataset provider. An outlier label marks unusual access behavior and does not confirm an attack.
 
-- Removal of the unnecessary index column.
-- Removal of 21 duplicate records.
-- Removal of 4 records containing missing behavioral values.
-- Exclusion of record identifiers from model training.
-- Standardization of temporal features to seconds.
-- Stratified 80/20 train-test split with random_state=42.
-- One-hot encoding of categorical features for baseline experiments.
+**Table 1. Source dictionary for supervised_dataset.csv**
 
-| Dataset | Normal | Outlier | Total |
-|---|---:|---:|---:|
-| Original | 1106 | 593 | 1699 |
-| Cleaned | 1106 | 568 | 1674 |
-| Training | 885 | 454 | 1339 |
-| Testing | 221 | 114 | 335 |
+| Source column | CSV inference | Unit | Meaning and use |
+| --- | --- | --- | --- |
+| Unnamed: 0 | int64 | Row number | Export index associated with class order. Removed. |
+| _id | Text | Identifier | Used in duplicate checks only. |
+| inter_api_access_duration(sec) | float64 | Seconds | Reported access interval. Exact averaging rule unknown. |
+| api_access_uniqueness | float64 | Ratio | Reported diversity relative to estimated volume. |
+| sequence_length(count) | float64 | Count scale | Sequence length. Fractional values suggest aggregation. |
+| vsession_duration(min) | int64 | Minutes | Reported duration. Converted to seconds. |
+| ip_type | Text | Category | default or datacenter. Baseline only. |
+| num_sessions | float64 | Sessions | Session count in the record. |
+| num_users | float64 | Users | Number of users represented. |
+| num_unique_apis | float64 | APIs | Distinct APIs represented. |
+| source | Text | Category | E or F. Meanings undocumented here. |
+| classification | Text | Label | normal or outlier. Prediction target. |
 
-Preprocessing transformations requiring fitting were learned
-from training data to reduce the risk of data leakage.
+The 12 columns include the exported index. IP type has 1,542 default and 157 datacenter records. Source codes E and F account for 1,499 and 200 rows, respectively. The separate remaining dataset uses a different label field. We did not merge its labels into the supervised task. Field meanings above distinguish observed values from assumptions about the source collection process.
 
-## 2. Exploratory Data Analysis
+## 2. Cleaning and partitioning
 
-The following analyses were conducted to understand the dataset
-and support feature selection:
+**Table 2. Records retained by class**
 
-- Descriptive statistics
-- Missing value analysis
-- Duplicate record analysis
-- Class distribution
-- Feature distributions by classification
-- Pearson and Spearman correlation analysis
-- Multicollinearity analysis using Variance Inflation Factor (VIF)
+| Stage | Normal | Outlier | Total | Outlier share |
+| --- | --- | --- | --- | --- |
+| Raw | 1,106 | 593 | 1,699 | 34.90% |
+| Exact repeats removed | 1,106 | 572 | 1,678 | 34.09% |
+| Complete records | 1,106 | 568 | 1,674 | 33.93% |
+| Training | 885 | 454 | 1,339 | 33.91% |
+| Test | 221 | 114 | 335 | 34.03% |
 
-The selected four features showed low multicollinearity,
-with VIF values ranging from 1.0114 to 1.0398.
+<p align="center"><img src="report-images/image3.png" alt="Figure 1. Class counts after cleaning."></p>
 
-In contrast, `num_users` and `num_sessions` exhibited higher
-VIF values of 8.6444 and 8.4860, respectively.
+**Figure 1. Class counts after cleaning.**
 
-## 3. Time Unit Standardization
+1\. We removed the exported index and compared all remaining fields, including the ID. The 21 repeated rows were all outliers. After their removal, the IDs were unique.
 
-Temporal features were standardized to seconds across the API
-and MCP datasets.
+2\. The same four outliers lacked both interval and uniqueness (4/1,699 or 0.235% per field). Both sequence length and distinct API count were zero. We excluded these rows because median values would imply unobserved activity. No missing cells remained.
 
-Session Duration was converted from minutes to seconds using:
+3\. We excluded the identifier and class label from the model inputs. Each retained row has at least two sessions. We kept extreme measurements because rare behavior is relevant to the task.
 
-Session Duration (seconds) = Session Duration (minutes) × 60
+4\. We shuffled the records and split them 80/20 with stratification and seed 42. This preserved the class mix without oversampling. The 1,339 training rows were used for five-fold validation. Earlier baselines already used the test partition.
 
-Average Request Interval was already expressed in seconds
-according to the dataset schema.
+Overlap check. Eighteen additional records repeated an Exp 9 feature vector. We retained distinct records to preserve observed frequency. Five test rows matched training measurements under each candidate. The reused test split may overstate generalization. We separately evaluated grouped folds within the training partition (Experiments and Experimental Results, Section 3).
 
-All updated models were trained using the standardized features.
+## 3. Exploratory data analysis
 
-The original temporal aggregation methodology requires further
-verification.
+**Table 3. Training data, 1,339 records. SD is the sample standard deviation.**
 
-## 4. Feature Engineering
+| Measurement | Mean | SD | Minimum | Median | Maximum |
+| --- | --- | --- | --- | --- | --- |
+| Sequence | 63.255 | 222.952 | 2 | 17.164274 | 3,303 |
+| Uniqueness | 0.169913 | 0.280665 | 0.001518 | 0.018045 | 1 |
+| Interval (s) | 1.521862 | 23.910 | 0.000003 | 0.002750 | 852.93 |
+| Duration (s) | 323,359.76 | 2,200,130 | 60 | 11,940 | 72,867,000 |
+| Users | 424.72 | 1,005.28 | 1 | 144 | 8,109 |
+| Sessions | 577.85 | 1,218.15 | 2 | 169 | 8,874 |
+| Distinct APIs | 69.39 | 84.22 | 1 | 38 | 524 |
 
-An additional feature called `calls_per_session` was introduced
-to estimate the average number of API calls per session.
+Interval and duration have long right tails. The median interval is about 2.75 milliseconds, while the mean exceeds a second. The median better describes a typical observation. We retained the extremes because rare activity is relevant to anomaly detection.
 
-Estimated Total Calls = sequence_length × num_users
+**Table 4. Training medians and Spearman association with the outlier indicator**
 
-Calls Per Session = Estimated Total Calls / num_sessions
+| Measurement | Normal | Outlier | Rank correlation |
+| --- | --- | --- | --- |
+| Sequence | 16.72 | 21 | 0.068 |
+| Uniqueness | 0.01145 | 0.4286 | 0.813 |
+| Interval (s) | 0.001014 | 0.102 | 0.635 |
+| Duration (s) | 11,700 | 13,560 | -0.099 |
+| Users | 221 | 1 | -0.836 |
+| Sessions | 280 | 3 | -0.812 |
+| Distinct APIs | 69 | 10 | -0.652 |
+| Calls/session | 14.36 | 5.45 | -0.283 |
 
-The mathematical consistency of the estimated call count was
-examined across all 1,695 complete records before duplicate removal.
+We retained text labels for fitting. For correlation only, we coded normal as 0 and outlier as 1. For evaluation, outlier is the positive class. We used class names to retrieve model scores. No ordering was imposed on source or IP categories.
 
-The interpretation of estimated total calls remains an assumption
-because the original calculation methodology could not be
-independently verified.
+## 4. How distributions informed selection
 
-The engineered feature was evaluated as an alternative to
-Sequence Length.
+<p align="center"><img src="report-images/image4.png" alt="Figure 2. Training distributions by class on logarithmic axes."></p>
 
-## 5. Model Experiments and Feature Selection
+**Figure 2. Training distributions by class on logarithmic axes.**
 
-Twelve Random Forest experiments were conducted using different
-combinations of original and engineered features.
+User count separates the source labels perfectly. All 568 cleaned outliers have one user. All 1,106 normal records have more than one. This can explain perfect baseline performance without establishing that single-user MCP activity is anomalous. It does not establish how the source labels were created.
 
-Models were evaluated using 5-fold stratified cross-validation
-on the training dataset.
+• Volume. Sequence length has overlapping central values but a long outlier tail. A weak marginal rank association can coexist with strong predictive interactions.
 
-Additional analyses included:
+• Diversity. The outlier median uniqueness is about 37 times the normal median. Relative diversity captures reuse. Absolute API counts depend on how many tools are available.
 
-- Feature importance
-- Ablation study
-- Random Forest and Logistic Regression comparison
-- API test evaluation
+• Timing. The median request interval is about 100 times higher for outliers. Duration medians are closer. We kept both dimensions for the timing comparison and tested each by removal.
 
-Experiment 9 was selected as the primary model for MCP transfer
-evaluation. Experiment 10 was retained as an engineered alternative.
+• Excluded inputs. User and session counts describe groups. A single session lacks the same scope. IP type and source are environment-specific. IDs and the index can encode record identity or ordering. Exp 10 still uses user and session counts indirectly.
 
-### Selected Feature Mapping
+The logarithmic axes affect the display only. Random Forest received unscaled measurements. Exp 9 and Exp 10 exclude direct user and session counts.
 
-| API Feature | MCP Feature |
-|---|---|
-| sequence_length(count) | calls_per_session |
-| api_access_uniqueness | tool_uniqueness |
-| inter_api_access_duration(sec) | avg_request_interval_sec |
-| vsession_duration(sec) | session_duration_sec |
+## 5. Time conversion and feature engineering
 
-Experiment 10 replaces Sequence Length with the engineered
-Calls per Session feature.
+**Table 5. Automatic conversions. Source units appear only to document conversion.**
 
-The observed MCP tool call count is used as an approximate
-counterpart of Sequence Length in Experiment 9.
+| Example | Original duration (min) | Model duration (s) | Interval before and after (s) |
+| --- | --- | --- | --- |
+| First API record | 5,405 | 324,300 | 0.000812214 |
+| Second API record | 519 | 31,140 | 0.000063246 |
 
-These mappings require further validation because API records
-and MCP sessions have different aggregation levels.
+Duration in seconds = duration in minutes × 60. The API preprocessing script replaces vsession_duration(min) with vsession_duration(sec). MCP extraction computes elapsed seconds directly from request starts. Both pipelines preserve the interval in seconds. We trained the updated forest on seconds and saved it as models/exp9_seconds.joblib. The desktop prototype still uses an earlier model file that expects minutes. Methodology, Section 7 describes this difference. Matching units cannot resolve an unknown aggregation rule.
 
-## 6. Model Configuration and Results
+Original fields. Sequence length, uniqueness, interval and duration all originate in the CSV. Changing duration units adds no independent predictor.
 
-### Random Forest Configuration
+Engineered alternative. Let L denote sequence length, P users, S sessions, D distinct APIs and a the supplied uniqueness ratio.
 
-- Number of estimators: 200
-- Random state: 42
-- Cross-validation folds: 5
-- Training records: 1,339
-- Testing records: 335
+• Estimated total calls = L × P. This is an intermediate value.
 
-StandardScaler was applied to Logistic Regression through
-a preprocessing pipeline. Random Forest models were trained
-without numerical scaling.
+• Estimated calls per session = (L × P) / S.
 
-### Model Comparison
+• Numerical check: a ≈ D / (L × P). Equivalently, L × P ≈ D / a.
 
-| Model | CV Accuracy | API Test Accuracy | Test F1-score |
-|---|---:|---:|---:|
-| Exp 9 - Random Forest | 99.776% | 99.70% | 99.56% |
-| Logistic Regression | 99.253% | 99.10% | 98.67% |
-| Exp 10 - Random Forest | 98.731% | 98.81% | 98.25% |
+The estimates agreed within numerical tolerance on 1,695 complete records before deduplication. Four yielded fewer estimated calls than sessions. We retained them because the calculation is a proxy and the original event definition remains unknown. This identity does not prove that L is a per-user average.
 
-### Experiment 9 API Test Results
+## 6. Correlation analysis
 
-| Metric | Score |
-|---|---:|
-| Accuracy | 99.70% |
-| Outlier Precision | 100.00% |
-| Outlier Recall | 99.12% |
-| Outlier F1-score | 99.56% |
-| False Positives | 0 |
-| False Negatives | 1 |
+<p align="center"><img src="report-images/image5.png" alt="Figure 3. Rank correlations in the training partition."></p>
 
-### Feature Importance
+**Figure 3. Rank correlations in the training partition.**
 
-| Feature | Importance |
-|---|---:|
-| API Access Uniqueness | 65.49% |
-| Average Request Interval | 21.06% |
-| Sequence Length | 9.16% |
-| Session Duration | 4.29% |
+**Table 6. Audit of the five previously reported rank correlations**
 
-### Ablation Study
+| Pair | Original CSV | Training |
+| --- | --- | --- |
+| Sessions and users | 0.954 | 0.957 |
+| Uniqueness and users | −0.855 | −0.849 |
+| Uniqueness and sessions | −0.824 | −0.821 |
+| Sessions and distinct APIs | 0.751 | 0.759 |
+| Sequence and duration | 0.651 | 0.658 |
 
-Each feature was individually removed from Experiment 9
-to evaluate its contribution to classification performance.
+All five earlier values match Spearman correlations on the raw records with pairwise omission of missing cells. More sessions tend to accompany more users and distinct APIs. Higher activity counts tend to accompany lower uniqueness. Because ratios share terms with counts, part of the relationship may be mathematical. Correlation does not establish causality.
 
-| Removed Feature | CV Accuracy | Accuracy Change (pp) |
-|---|---:|---:|
-| None | 99.776% | 0.000 |
-| Sequence Length | 98.283% | -1.493 |
-| API Access Uniqueness | 99.701% | -0.075 |
-| Average Request Interval | 99.776% | 0.000 |
-| Session Duration | 99.701% | -0.075 |
+The raw matrix includes the numeric export index for audit only. The training matrix replaces it with estimated calls per session. The outlier indicator is included for interpretation and excluded from predictors.
 
-Removing Sequence Length resulted in the largest accuracy
-decrease, indicating its complementary contribution to the
-selected feature set.
+## 7. Multicollinearity
 
-## 7. MCP Pilot Evaluation
+F1 denotes sequence length, F2 uniqueness, F3 request interval and F4 duration. These feature labels are distinct from the F1 classification score.
 
-A local MCP environment was implemented with three tools:
+**Table 7. Exp 9 training matrix, Spearman**
 
-- add_numbers
-- multiply_numbers
-- count_words
+| Input | F1 | F2 | F3 | F4 |
+| --- | --- | --- | --- | --- |
+| F1 | 1.000 | -0.177 | 0.281 | 0.658 |
+| F2 | -0.177 | 1.000 | 0.581 | -0.233 |
+| F3 | 0.281 | 0.581 | 1.000 | 0.529 |
+| F4 | 0.658 | -0.233 | 0.529 | 1.000 |
 
-Six controlled scenarios were generated, containing a total
-of 300 tool calls.
+**Table 8. Exp 9 training matrix, Pearson**
 
-Session-level behavioral features were extracted from MCP logs.
-The API-trained models were applied without retraining on MCP data.
+| Input | F1 | F2 | F3 | F4 |
+| --- | --- | --- | --- | --- |
+| F1 | 1.000 | -0.080 | -0.006 | 0.113 |
+| F2 | -0.080 | 1.000 | 0.070 | -0.002 |
+| F3 | -0.006 | 0.070 | 1.000 | 0.159 |
+| F4 | 0.113 | -0.002 | 0.159 | 1.000 |
 
-### Transfer Comparison
+Sequence and duration tend to rise together in rank (0.658), while their linear correlation is only 0.113. Extreme values and nonlinear relationships can produce this gap. We therefore checked linear dependence separately.
 
-| Scenario | Tool Calls | Exp 9 | Exp 10 |
-|---|---:|---|---|
-| S1 | 5 | Outlier | Outlier |
-| S2 | 15 | Outlier | Outlier |
-| S3 | 30 | Outlier | Outlier |
-| S4 | 50 | Normal | Normal |
-| S5 | 100 | Normal | Outlier |
-| S6 | 100 | Normal | Normal |
+We regressed each training input on the other inputs with an intercept and calculated the variance inflation factor as VIF = 1 / (1 − R²) [14]. We use 5 as a review threshold and 10 as a strong warning. These are screening conventions.
 
-The models agreed on five of the six scenarios, corresponding
-to a prediction agreement of 83.33%.
+**Table 9. Variance inflation factors by predictor set**
 
-The pilot scenarios were unlabeled. Therefore, prediction
-agreement cannot be interpreted as classification accuracy.
+| Input | Exp 9 | Exp 10 | Seven original numeric predictors |
+| --- | --- | --- | --- |
+| Sequence | 1.0136 | — | 1.0242 |
+| Uniqueness | 1.0114 | 1.0413 | 1.2123 |
+| Interval (s) | 1.0264 | 1.0280 | 1.0285 |
+| Duration (s) | 1.0398 | 1.0818 | 1.0414 |
+| Users | — | — | 8.6444 |
+| Sessions | — | — | 8.4860 |
+| Distinct APIs | — | — | 1.4198 |
+| Calls/session | — | 1.0537 | — |
 
-## 8. Domain Shift Analysis
-
-API training records and MCP pilot sessions were compared
-to investigate differences in feature distributions.
-
-| Feature | API Median | MCP Median |
-|---|---:|---:|
-| Sequence Length | 17.164274 | 40 |
-| API Access Uniqueness | 0.018045 | 0.065 |
-| Average Request Interval (sec) | 0.002750 | 0.087825 |
-| Session Duration (sec) | 11940 | 0.404544 |
-
-All six MCP sessions had shorter durations than the minimum
-API training duration of 60 seconds.
-
-This observation highlights a potential transfer limitation
-caused by differences between aggregated API records and
-individual MCP sessions.
-
-## 9. Installation
-
-Python 3.12 was used during development.
-
-Create and activate a virtual environment.
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-Install the required dependencies.
-
-```bash
-python -m pip install -r requirements.txt
-```
-
-Place the original dataset at the following location:
-
-```text
-data/supervised_dataset.csv
-```
-
-## 10. Execution
-
-Run the following commands from the `data_preprocessing`
-directory.
-
-### Data Preprocessing and EDA
-
-```bash
-python preprocessing.py
-python eda.py
-```
-
-### Statistical Analysis
-
-```bash
-python correlation_analysis.py
-python multicollinearity_analysis.py
-```
-
-### Model Experiments and Evaluation
-
-```bash
-python experiments.py
-python ablation_study.py
-python model_comparison.py
-python visualization.py
-```
-
-### Final Model Training
-
-```bash
-python train_final_model.py
-```
-
-The trained Experiment 9 model is saved as:
-
-```text
-models/exp9_seconds.joblib
-```
-
-### MCP Pilot Session Generation
-
-```bash
-python mcp_pilot/pilot_sessions.py
-```
-
-### MCP Feature Extraction
-
-```bash
-python mcp_pilot/feature_extraction.py
-```
-
-### MCP Transfer Evaluation
-
-```bash
-python mcp_pilot/transfer_test.py
-python compare_transfer.py
-python domain_shift_analysis.py
-```
-
-## 11. Output Files
-
-The original experimental results are preserved in `results/`.
-
-Updated experiments using standardized time units and additional
-statistical analyses are stored in `results/v2/`.
-
-The updated outputs include:
-
-- Descriptive statistics
-- Class and feature distribution plots
-- Correlation matrices and heatmap
-- VIF results
-- Feature importance results
-- Cross-validation results
-- Ablation study results
-- Model comparison results
-- API test results
-- MCP transfer comparison
-- Domain shift analysis
-
-Updated MCP session features and predictions are stored in
-`mcp_pilot/logs/` with the `_v2` suffix.
-
-Detailed experimental findings are documented in
-[EXPERIMENT_REPORT.md](EXPERIMENT_REPORT.md).
-
-## 12. Limitations
-
-- The API dataset contains aggregated behavioral records,
-  whereas MCP features are extracted from individual sessions.
-- The original feature calculation and temporal aggregation
-  methods require further verification.
-- The MCP pilot environment contains only three available tools.
-- Single-request sessions were excluded because the average
-  request interval requires at least two observations.
-- The six pilot scenarios provide limited coverage of MCP behavior.
-- High API classification performance does not guarantee
-  successful MCP transfer.
-- Independently labeled MCP sessions are required to evaluate
-  cross-domain classification performance.
+Users and sessions exceed 8 in the larger set. Exp 9 values range from 1.0114 to 1.0398. Low VIF rules out strong linear redundancy under this specification but cannot exclude nonlinear dependence. We used feature removal to assess the forest directly.
